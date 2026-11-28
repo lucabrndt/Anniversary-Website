@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>&#9825;</title>
+<link rel="stylesheet" href="style.css" />
+<style>
+  .lock { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: var(--page-margin); text-align: center; }
+  .lock-mark { font-size: 4rem; line-height: 1; }
+  .lock form { display: flex; flex-direction: column; gap: 12px; width: min(100%, 280px); }
+  .lock input, .lock button { font: inherit; font-size: 1rem; padding: 14px 18px; border-radius: 999px; border: 1px solid var(--fg); text-align: center; }
+  .lock input { background: transparent; color: var(--fg); }
+  .lock button { background: var(--fg); color: var(--bg); cursor: pointer; }
+  .lock button:disabled { opacity: .5; cursor: wait; }
+  .lock-message { min-height: 1.5em; margin: 0; }
+</style>
+</head>
+<body>
+<main class="lock">
+  <span class="lock-mark" aria-hidden="true">&#9825;</span>
+  <form id="lock-form">
+    <label for="lock-password">Password</label>
+    <input id="lock-password" type="password" inputmode="numeric" autocomplete="current-password" required>
+    <button id="lock-button" type="submit">Open</button>
+  </form>
+  <p class="lock-message" id="lock-message" role="status"></p>
+</main>
+<script src="lock.js"></script>
+</body>
+</html>
