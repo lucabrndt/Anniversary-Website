@@ -1,11 +1,13 @@
 // Entschlüsselt Seiten und Fotos im Browser, sobald das Passwort eingegeben wurde.
 var BASE = new URL('./', self.location).href;
 var cache = null; // { id, key, manifest }
+var lastError = '';
 
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 self.addEventListener('message', function (e) {
   if (e.data === 'claim') e.waitUntil(self.clients.claim());
+  if (e.data === 'status' && e.ports[0]) e.ports[0].postMessage(lastError || 'no key');
 });
 
 function readKey() {
@@ -36,10 +38,11 @@ async function loadManifest(key) {
 async function handle(request, path) {
   try {
     var stored = await readKey();
-    if (!stored) return fetch(request);
+    if (!stored || !stored.raw) return fetch(request);
     // Beim Seitenaufruf immer das aktuelle Manifest holen (neuer Build).
     if (!cache || cache.id !== stored.id || request.mode === 'navigate') {
-      cache = { id: stored.id, key: stored.key, manifest: await loadManifest(stored.key) };
+      var key = await crypto.subtle.importKey('raw', stored.raw, 'AES-GCM', false, ['decrypt']);
+      cache = { id: stored.id, key: key, manifest: await loadManifest(key) };
     }
     var entry = cache.manifest[path];
     if (!entry) return fetch(request);
@@ -47,6 +50,7 @@ async function handle(request, path) {
       headers: { 'Content-Type': entry.type, 'Cache-Control': 'no-store' }
     });
   } catch (err) {
+    lastError = String(err && (err.name + ' ' + err.message));
     return fetch(request); // falscher oder veralteter Schlüssel: Sperrseite
   }
 }
